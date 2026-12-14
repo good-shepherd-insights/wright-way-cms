@@ -150,6 +150,10 @@ export default buildConfig({
   },
   db: mongooseAdapter({
     url: mongodbUrl,
+    // Every Vercel cold start rebuilt every index at once and held ~20 connections (measured);
+    // a burst of admin requests starts dozens of instances and fills Atlas's 500-connection cap.
+    // shortcut: production no longer creates indexes itself, so a new indexed field needs a migration.
+    connectOptions: { autoIndex: process.env.NODE_ENV !== 'production', maxPoolSize: 3, maxIdleTimeMS: 10_000 },
   }),
   sharp,
   plugins: [
